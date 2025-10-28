@@ -15,18 +15,18 @@
 #define ENC_LEFT 32
 #define ENC_RIGHT 34
 
-#define HOME_ACCELERATION 5000
-#define HOME_SPEED 10000
+#define HOME_ACCELERATION 8000
+#define HOME_SPEED 100000
 #define NORMAL_ACCLERATION 2000
-#define NORMAL_SPEED 20000
+#define NORMAL_SPEED 40000
 
 FastAccelStepperEngine controller = FastAccelStepperEngine();
 FastAccelStepper *stepper_a = NULL;
 FastAccelStepper *stepper_b = NULL;
 FastAccelStepper *stepper_c = NULL;
 
-int move_by_a = 5000;
-int move_by_b = 40000;
+int move_by_a = 20000;
+int move_by_b = 14000;
 int move_by_c = 5000;
 
 void flashIndicator(){
@@ -58,6 +58,8 @@ void homeA(){
       stepper_a->move(10);
     } else if (val_left <= 300 && left_sensor_hit != true){
       stepper_a->setSpeedInHz(1000);
+    } else if (val_right >= 800 && left_sensor_hit != true){
+      stepper_a->move(-5000);
     }
   }
   Serial.println("stepper_a homing complete");
@@ -89,11 +91,11 @@ void setup() {
   // stepper_a->setAcceleration(10000);    // 100 steps/s²
   // stepper_a->move(move_by_a);
 
-  // stepper_b->setDirectionPin(MOTOR_B_DIR);
-  // stepper_b->setAutoEnable(true);
-  // stepper_b->setSpeedInHz(100000);
-  // stepper_b->setAcceleration(50000);
-  // stepper_b->move(move_by_b);
+  stepper_b->setDirectionPin(MOTOR_B_DIR);
+  stepper_b->setAutoEnable(true);
+  stepper_b->setSpeedInHz(10000);
+  stepper_b->setAcceleration(5000);
+  stepper_b->move(move_by_b);
 
   // stepper_c->setDirectionPin(MOTOR_C_DIR);
   // stepper_c->setAutoEnable(true);
@@ -112,10 +114,10 @@ void loop() {
     stepper_a->move(move_by_a);
   }
 
-  // if (!stepper_b->isRunning()){
-  //   move_by_b *= -1;
-  //   stepper_b->move(move_by_b);
-  // }
+  if (!stepper_b->isRunning()){
+    move_by_b *= -1;
+    stepper_b->move(move_by_b);
+  }
 
   // if (!stepper_c->isRunning()){
   //   move_by_c *= -1;
