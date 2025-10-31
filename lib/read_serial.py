@@ -3,6 +3,7 @@ import serial
 from PyQt5 import QtWidgets, QtCore
 import pyqtgraph as pg
 
+
 class SerialPlotter(QtWidgets.QWidget):
     def __init__(self, port='/dev/tty.usbserial-10', baudrate=115200):
         super().__init__()

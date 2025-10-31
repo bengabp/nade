@@ -15,7 +15,7 @@
 #define ENC_LEFT 32
 #define ENC_RIGHT 34
 
-#define HOME_ACCELERATION 8000
+#define HOME_ACCELERATION 2000
 #define HOME_SPEED 100000
 #define NORMAL_ACCLERATION 2000
 #define NORMAL_SPEED 40000
@@ -27,7 +27,7 @@ FastAccelStepper *stepper_c = NULL;
 
 int move_by_a = 20000;
 int move_by_b = 14000;
-int move_by_c = 5000;
+int move_by_c = 25000;
 
 void flashIndicator(){
   digitalWrite(LED, HIGH);
@@ -58,9 +58,10 @@ void homeA(){
       stepper_a->move(10);
     } else if (val_left <= 300 && left_sensor_hit != true){
       stepper_a->setSpeedInHz(1000);
-    } else if (val_right >= 800 && left_sensor_hit != true){
-      stepper_a->move(-5000);
     }
+    // } else if (val_right >= 800 && left_sensor_hit != true){
+    //   stepper_a->move(-5000);
+    // }
   }
   Serial.println("stepper_a homing complete");
   stepper_a->setCurrentPosition(0);
@@ -97,21 +98,37 @@ void setup() {
   stepper_b->setAcceleration(5000);
   stepper_b->move(move_by_b);
 
-  // stepper_c->setDirectionPin(MOTOR_C_DIR);
-  // stepper_c->setAutoEnable(true);
-  // stepper_c->setSpeedInHz(500);
-  // stepper_c->setAcceleration(500);
-  // stepper_c->move(move_by_c);
+  stepper_c->setDirectionPin(MOTOR_C_DIR);
+  stepper_c->setAutoEnable(true);
+  stepper_c->setSpeedInHz(8000);
+  stepper_c->setAcceleration(2500);
+  stepper_c->move(move_by_c);
 
 }
 
+struct Readings {
+  int left;
+  int back;
+  int right;
+};
 
+Readings getReadings(){
+  Readings r;
+  r.left = map(analogReadMilliVolts(ENC_LEFT), 900, 2600, 0, 1000);
+  r.back = map(analogReadMilliVolts(ENC_BACK), 900, 2600, 0, 1000);
+  r.right = map(analogReadMilliVolts(ENC_RIGHT), 900, 2600, 0, 1000);
+  return r;
+}
 
 void loop() {
-  // Serial.println("Running loop");
+  
   if (!stepper_a->isRunning()){
     move_by_a *= -1;
     stepper_a->move(move_by_a);
+    Readings vals = getReadings();
+    Serial.print("left="); Serial.print(vals.left); Serial.print('|');
+    Serial.print("back="); Serial.print(vals.back); Serial.print('|');
+    Serial.print("right="); Serial.println(vals.right);
   }
 
   if (!stepper_b->isRunning()){
@@ -119,10 +136,10 @@ void loop() {
     stepper_b->move(move_by_b);
   }
 
-  // if (!stepper_c->isRunning()){
-  //   move_by_c *= -1;
-  //   stepper_c->move(move_by_c);
-  // }
+  if (!stepper_c->isRunning()){
+    move_by_c *= -1;
+    stepper_c->move(move_by_c);
+  }
   
   // digitalWrite(LED, HIGH);
   // delay(DELAY);
